@@ -30,7 +30,7 @@ export function datalakeServiceBuilder(
       let count = 0;
       let fileNumber = 0;
 
-      await signalRepository(db).forEachChunk(100000, async (records) => {
+      await signalRepository(db).forEachChunk(1000, async (records) => {
         const signals = records.map((record) => ({
           ...toExportedSignal(record),
           exportTimestamp

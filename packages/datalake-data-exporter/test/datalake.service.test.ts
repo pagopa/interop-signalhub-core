@@ -96,8 +96,8 @@ describe("Datalake service", () => {
     });
   });
 
-  it("should upload 100001 signals in two numbered ndjson files in the run folder of the manifest", async () => {
-    await writeOrderedSignals(100001);
+  it("should upload 1001 signals in two numbered ndjson files in the run folder of the manifest", async () => {
+    await writeOrderedSignals(1001);
 
     await datalakeService.exportData();
 
@@ -119,8 +119,8 @@ describe("Datalake service", () => {
     expect(manifestKeys[0]).not.toBe(manifestKeys[1]);
   });
 
-  it("should upload each of 100001 signals exactly once", async () => {
-    await writeOrderedSignals(100001);
+  it("should upload each of 1001 signals exactly once", async () => {
+    await writeOrderedSignals(1001);
 
     await datalakeService.exportData();
 
@@ -129,12 +129,12 @@ describe("Datalake service", () => {
       .map((line) => JSON.parse(line).signalId)
       .sort((a, b) => a - b);
     expect(exportedSignalIds).toEqual(
-      Array.from({ length: 100001 }, (_, i) => i + 1)
+      Array.from({ length: 1001 }, (_, i) => i + 1)
     );
   });
 
   it("should upload the manifest after the ndjson files", async () => {
-    await writeOrderedSignals(100001);
+    await writeOrderedSignals(1001);
 
     await datalakeService.exportData();
 
