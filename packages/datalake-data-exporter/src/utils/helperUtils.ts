@@ -1,12 +1,17 @@
-const getRunPrefix = (date: Date, runId: string): string =>
-  `signal/dt=${date.toISOString().slice(0, 10)}/run=${runId}`;
+const getDateParts = (date: Date): { day: string; timestamp: string } => {
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  const day = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+  const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return { day, timestamp: `${day}_${time}` };
+};
 
 export function arrayToNdjson(array: unknown[]): string {
   return array.map((item) => JSON.stringify(item)).join("\n") + "\n";
 }
 
-export function getManifestBucketKey(date: Date, runId: string): string {
-  return `${getRunPrefix(date, runId)}/_manifest.json`;
+export function getManifestBucketKey(date: Date): string {
+  const { day, timestamp } = getDateParts(date);
+  return `count/signal/${day}/${timestamp}.json`;
 }
 
 export function getNdjsonBucketKey(
@@ -14,6 +19,7 @@ export function getNdjsonBucketKey(
   runId: string,
   fileNumber: number
 ): string {
-  const paddedFileNumber = String(fileNumber).padStart(6, "0");
-  return `${getRunPrefix(date, runId)}/part-${paddedFileNumber}.ndjson`;
+  const { day, timestamp } = getDateParts(date);
+  const counter = String(fileNumber).padStart(8, "0");
+  return `data/signal/${day}/${timestamp}_${runId}_${counter}.ndjson`;
 }

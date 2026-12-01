@@ -48,7 +48,7 @@ export function datalakeServiceBuilder(
       logger.info(`DatalakeService::exportData uploaded ${count} signals`);
       await fileManager.storeBytesByKey(
         config.dataLakeStorageBucket,
-        getManifestBucketKey(exportTimestamp, runId),
+        getManifestBucketKey(exportTimestamp),
         Buffer.from(JSON.stringify({ count, exportTimestamp })),
         logger
       );

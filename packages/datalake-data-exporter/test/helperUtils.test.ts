@@ -8,21 +8,21 @@ import {
 
 describe("helperUtils", () => {
   describe("getNdjsonBucketKey", () => {
-    it("should return the ndjson path in the run folder with the padded file number", () => {
-      const date = new Date("2026-01-02T03:04:05.000Z");
+    it("should return the ndjson path with the run ID and padded counter", () => {
+      const date = new Date(2026, 0, 2, 3, 4, 5);
 
       expect(getNdjsonBucketKey(date, "run-id", 12)).toBe(
-        "signal/dt=2026-01-02/run=run-id/part-000012.ndjson"
+        "data/signal/20260102/20260102_030405_run-id_00000012.ndjson"
       );
     });
   });
 
   describe("getManifestBucketKey", () => {
-    it("should return the manifest path in the run folder", () => {
-      const date = new Date("2026-01-02T03:04:05.000Z");
+    it("should return the count path", () => {
+      const date = new Date(2026, 0, 2, 3, 4, 5);
 
-      expect(getManifestBucketKey(date, "run-id")).toBe(
-        "signal/dt=2026-01-02/run=run-id/_manifest.json"
+      expect(getManifestBucketKey(date)).toBe(
+        "count/signal/20260102/20260102_030405.json"
       );
     });
   });

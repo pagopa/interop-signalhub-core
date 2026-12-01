@@ -17,12 +17,6 @@ const getNdjsonCalls = (): [string, Buffer][] =>
     .mock.calls.filter(([, key]) => key.endsWith(".ndjson"))
     .map(([, key, fileContent]) => [key, fileContent]);
 
-const getManifestKeys = (): string[] =>
-  vi
-    .mocked(fileManager.storeBytesByKey)
-    .mock.calls.map(([, key]) => key)
-    .filter((key) => key.endsWith("/_manifest.json"));
-
 const uuidPattern =
   "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 
@@ -36,7 +30,7 @@ describe("Datalake service", () => {
 
   it("should upload the manifest with the number of exported signals", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-01-02T03:04:05.000Z"));
+    vi.setSystemTime(new Date(2026, 0, 2, 3, 4, 5));
     await writeSignal(createSignal(), postgresDB, config.signalHubSchema);
     await writeSignal(createSignal(), postgresDB, config.signalHubSchema);
 
@@ -44,13 +38,11 @@ describe("Datalake service", () => {
 
     expect(fileManager.storeBytesByKey).toHaveBeenCalledWith(
       config.dataLakeStorageBucket,
-      expect.stringMatching(
-        new RegExp(`^signal/dt=2026-01-02/run=${uuidPattern}/_manifest\\.json$`)
-      ),
+      "count/signal/20260102/20260102_030405.json",
       Buffer.from(
         JSON.stringify({
           count: 2,
-          exportTimestamp: new Date("2026-01-02T03:04:05.000Z")
+          exportTimestamp: new Date(2026, 0, 2, 3, 4, 5)
         })
       ),
       expect.anything()
@@ -59,7 +51,7 @@ describe("Datalake service", () => {
 
   it("should upload the signals as ndjson with only the exported fields", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-01-02T03:04:05.000Z"));
+    vi.setSystemTime(new Date(2026, 0, 2, 3, 4, 5));
     const id = await writeSignal(
       createSignal({
         signalId: 1,
@@ -84,7 +76,7 @@ describe("Datalake service", () => {
     expect(ndjsonCall[0]).toBe(config.dataLakeStorageBucket);
     expect(ndjsonCall[1]).toMatch(
       new RegExp(
-        `^signal/dt=2026-01-02/run=${uuidPattern}/part-000001\\.ndjson$`
+        `^data/signal/20260102/20260102_030405_${uuidPattern}_00000001\\.ndjson$`
       )
     );
     expect(JSON.parse(ndjsonCall[2].toString())).toEqual({
@@ -92,31 +84,27 @@ describe("Datalake service", () => {
       eserviceId: "eservice-id-test",
       signalType: "CREATE",
       tmstInsert: tmstInsert.toISOString(),
-      exportTimestamp: "2026-01-02T03:04:05.000Z"
+      exportTimestamp: new Date(2026, 0, 2, 3, 4, 5).toISOString()
     });
   });
 
-  it("should upload 1001 signals in two numbered ndjson files in the run folder of the manifest", async () => {
+  it("should upload 1001 signals in two distinct ndjson files", async () => {
     await writeOrderedSignals(1001);
 
     await datalakeService.exportData();
 
-    const [manifestKey] = getManifestKeys();
-    const runFolder = manifestKey.replace("_manifest.json", "");
     const ndjsonKeys = getNdjsonCalls().map(([key]) => key);
-    expect(ndjsonKeys).toEqual([
-      `${runFolder}part-000001.ndjson`,
-      `${runFolder}part-000002.ndjson`
-    ]);
-  });
-
-  it("should use a different run folder for each export", async () => {
-    await datalakeService.exportData();
-    await datalakeService.exportData();
-
-    const manifestKeys = getManifestKeys();
-    expect(manifestKeys).toHaveLength(2);
-    expect(manifestKeys[0]).not.toBe(manifestKeys[1]);
+    expect(ndjsonKeys).toHaveLength(2);
+    expect(ndjsonKeys[0]).not.toBe(ndjsonKeys[1]);
+    const firstKey = ndjsonKeys[0];
+    expect(firstKey).toMatch(
+      new RegExp(
+        `^data/signal/\\d{8}/\\d{8}_\\d{6}_${uuidPattern}_00000001\\.ndjson$`
+      )
+    );
+    expect(ndjsonKeys[1]).toBe(
+      firstKey.replace("_00000001.ndjson", "_00000002.ndjson")
+    );
   });
 
   it("should upload each of 1001 signals exactly once", async () => {
@@ -142,7 +130,7 @@ describe("Datalake service", () => {
       .mocked(fileManager.storeBytesByKey)
       .mock.calls.map(([, key]) => key);
     expect(uploadedKeys).toHaveLength(3);
-    expect(uploadedKeys[2]).toMatch(/\/_manifest\.json$/);
+    expect(uploadedKeys[2]).toMatch(/^count\/signal\/.*\.json$/);
   });
 
   it("should upload only the manifest if there are no signals", async () => {
