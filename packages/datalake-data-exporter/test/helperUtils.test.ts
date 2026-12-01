@@ -2,27 +2,35 @@ import { describe, expect, it } from "vitest";
 
 import {
   arrayToNdjson,
-  getManifestBucketKey,
+  getCountBucketKey,
   getNdjsonBucketKey
 } from "../src/utils/helperUtils.js";
 
 describe("helperUtils", () => {
   describe("getNdjsonBucketKey", () => {
-    it("should return the ndjson path in the run folder with the padded file number", () => {
+    it("should return the ndjson path with the run ID and padded counter", () => {
       const date = new Date("2026-01-02T03:04:05.000Z");
 
       expect(getNdjsonBucketKey(date, "run-id", 12)).toBe(
-        "signal/dt=2026-01-02/run=run-id/part-000012.ndjson"
+        "data/signal/20260102/20260102_030405_run-id_00000012.ndjson"
       );
     });
   });
 
-  describe("getManifestBucketKey", () => {
-    it("should return the manifest path in the run folder", () => {
+  describe("getCountBucketKey", () => {
+    it("should return the count path", () => {
       const date = new Date("2026-01-02T03:04:05.000Z");
 
-      expect(getManifestBucketKey(date, "run-id")).toBe(
-        "signal/dt=2026-01-02/run=run-id/_manifest.json"
+      expect(getCountBucketKey(date)).toBe(
+        "count/signal/20260102/20260102_030405.json"
+      );
+    });
+
+    it("should use the UTC date across a timezone boundary", () => {
+      const date = new Date("2026-01-02T00:30:00+02:00");
+
+      expect(getCountBucketKey(date)).toBe(
+        "count/signal/20260101/20260101_223000.json"
       );
     });
   });

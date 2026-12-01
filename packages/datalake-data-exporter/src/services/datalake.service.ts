@@ -6,7 +6,7 @@ import { toExportedSignal } from "../models/domain/toExportedSignal.js";
 import { signalRepository } from "../repositories/signal.repository.js";
 import {
   arrayToNdjson,
-  getManifestBucketKey,
+  getCountBucketKey,
   getNdjsonBucketKey
 } from "../utils/helperUtils.js";
 
@@ -48,7 +48,7 @@ export function datalakeServiceBuilder(
       logger.info(`DatalakeService::exportData uploaded ${count} signals`);
       await fileManager.storeBytesByKey(
         config.dataLakeStorageBucket,
-        getManifestBucketKey(exportTimestamp, runId),
+        getCountBucketKey(exportTimestamp),
         Buffer.from(JSON.stringify({ count, exportTimestamp })),
         logger
       );
