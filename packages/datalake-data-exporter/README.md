@@ -9,7 +9,7 @@ For each run it uploads:
 - `data/signal/yyyyMMdd/yyyyMMdd_HHmmss_<runId>_<counter>.ndjson`: signals, 1000 per file
 - `count/signal/yyyyMMdd/yyyyMMdd_HHmmss.json`: number of exported signals, uploaded after the last file
 
-Each export has a random UUID as its `runId`. The counter starts at `00000001`. Exports started in the same second use the same count file path.
+Each export has a random UUID as its `runId`. The counter starts at `00000001`. Dates and times in file paths use UTC. Exports started in the same second use the same count file path.
 
 ### Getting started
 

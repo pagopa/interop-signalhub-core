@@ -28,9 +28,9 @@ describe("Datalake service", () => {
     vi.useRealTimers();
   });
 
-  it("should upload the manifest with the number of exported signals", async () => {
+  it("should upload the count with the number of exported signals", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 0, 2, 3, 4, 5));
+    vi.setSystemTime(new Date("2026-01-02T03:04:05.000Z"));
     await writeSignal(createSignal(), postgresDB, config.signalHubSchema);
     await writeSignal(createSignal(), postgresDB, config.signalHubSchema);
 
@@ -42,7 +42,7 @@ describe("Datalake service", () => {
       Buffer.from(
         JSON.stringify({
           count: 2,
-          exportTimestamp: new Date(2026, 0, 2, 3, 4, 5)
+          exportTimestamp: new Date("2026-01-02T03:04:05.000Z")
         })
       ),
       expect.anything()
@@ -51,7 +51,7 @@ describe("Datalake service", () => {
 
   it("should upload the signals as ndjson with only the exported fields", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 0, 2, 3, 4, 5));
+    vi.setSystemTime(new Date("2026-01-02T03:04:05.000Z"));
     const id = await writeSignal(
       createSignal({
         signalId: 1,
@@ -84,7 +84,7 @@ describe("Datalake service", () => {
       eserviceId: "eservice-id-test",
       signalType: "CREATE",
       tmstInsert: tmstInsert.toISOString(),
-      exportTimestamp: new Date(2026, 0, 2, 3, 4, 5).toISOString()
+      exportTimestamp: "2026-01-02T03:04:05.000Z"
     });
   });
 
@@ -121,7 +121,7 @@ describe("Datalake service", () => {
     );
   });
 
-  it("should upload the manifest after the ndjson files", async () => {
+  it("should upload the count after the ndjson files", async () => {
     await writeOrderedSignals(1001);
 
     await datalakeService.exportData();
@@ -133,7 +133,7 @@ describe("Datalake service", () => {
     expect(uploadedKeys[2]).toMatch(/^count\/signal\/.*\.json$/);
   });
 
-  it("should upload only the manifest if there are no signals", async () => {
+  it("should upload only the count if there are no signals", async () => {
     await datalakeService.exportData();
 
     expect(fileManager.storeBytesByKey).toHaveBeenCalledTimes(1);

@@ -1,10 +1,10 @@
 const getDateParts = (date: Date): { day: string; timestamp: string } => {
   const pad = (value: number): string => String(value).padStart(2, "0");
-  const day = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(
-    date.getDate()
+  const day = `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(
+    date.getUTCDate()
   )}`;
-  const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(
-    date.getSeconds()
+  const time = `${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(
+    date.getUTCSeconds()
   )}`;
   return { day, timestamp: `${day}_${time}` };
 };
@@ -13,7 +13,7 @@ export function arrayToNdjson(array: unknown[]): string {
   return array.map((item) => JSON.stringify(item)).join("\n") + "\n";
 }
 
-export function getManifestBucketKey(date: Date): string {
+export function getCountBucketKey(date: Date): string {
   const { day, timestamp } = getDateParts(date);
   return `count/signal/${day}/${timestamp}.json`;
 }
