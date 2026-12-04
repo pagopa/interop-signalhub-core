@@ -15,7 +15,7 @@ on:
 jobs:
   find_dockerfiles:
     name: Find Dockerfiles
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       packages: ${{ steps.set_packages_output.outputs.packages }}
     steps:
@@ -28,7 +28,7 @@ jobs:
 
   build_push_image:
     name: ${{ matrix.package }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: ecr
     needs: [find_dockerfiles]
     strategy:
