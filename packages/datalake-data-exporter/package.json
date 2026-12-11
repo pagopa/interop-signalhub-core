@@ -20,7 +20,7 @@
   "dependencies": {
     "dotenv-flow": "^4.1.0",
     "pagopa-signalhub-commons": "workspace:*",
-    "zod": "^3.23.8"
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
